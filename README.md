@@ -72,7 +72,7 @@ Clone the required repositories into your workspace `src/`:
 ```bash
 git clone https://github.com/iCIRLab/icir_gen3_robot_description_ros2.git
 git clone https://github.com/iCIRLab/mujoco_vendor.git
-git clone https://github.com/iCIRLab/mujoco_ros2_control.git
+git clone -b iCIR_custom https://github.com/iCIRLab/mujoco_ros2_control.git
 git clone https://github.com/iCIRLab/icir_tutorial_pinocchio_ros2.git
 ```
 
