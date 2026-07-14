@@ -105,6 +105,8 @@ typedef Eigen::Matrix<double, 7, 1> Vector7d;
     inline Vector6d posture_Kp, posture_Kd;
     inline Vector6d ee_Kp, ee_Kd;
     inline Eigen::Vector3d ee_Kp_rot, ee_Kd_rot;
+    inline Eigen::Vector3d ee_Kp_pos_hold, ee_Kd_pos_hold;
+    inline Eigen::Vector3d ee_Kp_rot_hold, ee_Kd_rot_hold;
 #else
     typedef struct State {   
         Vector7d q;
@@ -132,6 +134,8 @@ typedef Eigen::Matrix<double, 7, 1> Vector7d;
     inline Vector7d posture_Kp, posture_Kd;
     inline Vector6d ee_Kp, ee_Kd;
     inline Eigen::Vector3d ee_Kp_rot, ee_Kd_rot;
+    inline Eigen::Vector3d ee_Kp_pos_hold, ee_Kd_pos_hold;
+    inline Eigen::Vector3d ee_Kp_rot_hold, ee_Kd_rot_hold;
 #endif
 
 
@@ -176,7 +180,7 @@ inline SE3    pp_pick_pose_;
 inline SE3    pp_place_pose_;
 
 void keyboard_event();
-void ee_task_control(bool rot_boost = false);
+void ee_task_control(bool rot_boost = false, bool rot_hold = false);
 void pos_des_pub();
 void pos_cur_pub();
 void clickCallback(const geometry_msgs::msg::Pose::SharedPtr msg);

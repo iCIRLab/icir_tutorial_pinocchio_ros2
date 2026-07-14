@@ -91,6 +91,18 @@ int main(int argc, char **argv)
     ee_Kp_rot << 60000., 60000., 60000.;
     ee_Kd_rot << 2.0 * ee_Kp_rot.cwiseSqrt();
 
+    // Matches the original iCIRLab reference exactly (ee_Kp<<5000..,50000..):
+    // it boosts BOTH position and rotation gain together for ee tasks, never
+    // just rotation against a weak position gain. Diagnosed live that raising
+    // only the rotation side (300 pos vs up to 9000+ rot) breaks translation
+    // tracking (position error stops converging) well before any Jacobian
+    // singularity or torque saturation is hit - the shared pseudo-inverse
+    // solve needs both terms scaled together, not just rotation alone.
+    ee_Kp_pos_hold << 5000., 5000., 5000.;
+    ee_Kd_pos_hold << 2.0 * ee_Kp_pos_hold.cwiseSqrt();
+    ee_Kp_rot_hold << 50000., 50000., 50000.;
+    ee_Kd_rot_hold << 2.0 * ee_Kp_rot_hold.cwiseSqrt();
+
     rclcpp::Rate loop_rate(SAMPLING_RATE);
 
     while (rclcpp::ok()) {
@@ -173,7 +185,7 @@ int main(int argc, char **argv)
                 H_ee_ref_.translation()(2) -= 0.05;
                 chg_flag_ = false;
             }
-            ee_task_control();
+            ee_task_control(false, true);
             pos_des_pub();
             pos_cur_pub();
         }
@@ -213,7 +225,7 @@ int main(int argc, char **argv)
                 H_ee_ref_.translation()(2) += 0.05;
                 chg_flag_ = false;
             }
-            ee_task_control();
+            ee_task_control(false, true);
             pos_des_pub();
             pos_cur_pub();
         }
@@ -231,7 +243,7 @@ int main(int argc, char **argv)
                 H_ee_ref_.translation()(0) += 0.05;
                 chg_flag_ = false;
             }
-            ee_task_control();
+            ee_task_control(false, true);
             pos_des_pub();
             pos_cur_pub();
         }
@@ -249,7 +261,7 @@ int main(int argc, char **argv)
                 H_ee_ref_.translation()(0) -= 0.05;
                 chg_flag_ = false;
             }
-            ee_task_control();
+            ee_task_control(false, true);
             pos_des_pub();
             pos_cur_pub();
         }
@@ -267,7 +279,7 @@ int main(int argc, char **argv)
                 H_ee_ref_.translation()(1) += 0.05;
                 chg_flag_ = false;
             }
-            ee_task_control();
+            ee_task_control(false, true);
             pos_des_pub();
             pos_cur_pub();
         }
@@ -285,7 +297,7 @@ int main(int argc, char **argv)
                 H_ee_ref_.translation()(1) -= 0.05;
                 chg_flag_ = false;
             }
-            ee_task_control();
+            ee_task_control(false, true);
             pos_des_pub();
             pos_cur_pub();
         }
@@ -531,7 +543,7 @@ int main(int argc, char **argv)
     return 0;
 }
 
-void ee_task_control(bool rot_boost)
+void ee_task_control(bool rot_boost, bool rot_hold)
 {
     sampleEE_ = SE3Cubic(time_, SE3Cubic_.stime, SE3Cubic_.duration, SE3Cubic_.m_init, H_ee_ref_);
     vectorToSE3(sampleEE_, m_M_ref);
@@ -555,6 +567,11 @@ void ee_task_control(bool rot_boost)
     if (rot_boost) {
         Kp.tail<3>() = ee_Kp_rot;
         Kd.tail<3>() = ee_Kd_rot;
+    } else if (rot_hold) {
+        Kp.head<3>() = ee_Kp_pos_hold;
+        Kd.head<3>() = ee_Kd_pos_hold;
+        Kp.tail<3>() = ee_Kp_rot_hold;
+        Kd.tail<3>() = ee_Kd_rot_hold;
     }
 
     m_a_des = Kp.cwiseProduct(m_p_error_vec)
