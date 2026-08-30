@@ -5,7 +5,8 @@
   <version>0.0.1</version>
   <description>The CNU icir_pinocchio package for tutorial (ROS 2 Port)</description>
 
-  <maintainer email="js.park@cnu.ac.kr">Jinseong Park</maintainer>
+  <maintainer email="lyrsgood0905@gmail.com">Yoonryeol Lee</maintainer>
+  <author email="js.park@cnu.ac.kr">Jinseong Park</author>
   <license>MIT</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
