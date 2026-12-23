@@ -11,6 +11,7 @@
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 
+
   <depend>rclcpp</depend>
   <depend>std_msgs</depend>
   <depend>geometry_msgs</depend>
@@ -19,11 +20,22 @@
 
   <depend>eigen</depend>
   <depend>pinocchio</depend>
-
+  <depend>mujoco_ros</depend> 
+  
   <depend>hardware_interface</depend>
   <depend>pluginlib</depend>
   <depend>realtime_tools</depend>
+  <depend>tf2</depend>
+  <depend>tf2_ros</depend>
+  <depend>tf2_msgs</depend>
+  <depend>mujoco_ros2_control_plugins</depend>
+
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>cv_bridge</exec_depend>
+  <exec_depend>tf2_ros_py</exec_depend>
   <export>
     <build_type>ament_cmake</build_type>
+    <mujoco_ros2_control_plugins plugin="${prefix}/icir_tutorial_pinocchio_plugins.xml"/>
   </export>
 </package>

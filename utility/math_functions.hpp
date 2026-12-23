@@ -91,7 +91,16 @@ inline Eigen::VectorXd SE3Cubic(double m_time,           // Current time
         pos_sample.tail<9>() = Eigen::Map<const Vector9>(&m_init.rotation()(0), 9);
         return pos_sample;
     }
-    else if (m_time > m_stime + m_duration) {
+    // duration <= 0 을 여기서 같이 걸러야 한다. 아래 else는 pow(m_duration, 2)로
+    // 나누므로 duration 0이면 a2/a3가 inf가 되고, 그때 (m_time - m_stime)도 0이라
+    // inf * 0 = NaN이 나온다. 그리고 '>'만 쓰면 duration 0인 진입 틱은
+    // m_time == m_stime 이라 이 반환에 걸리지 않아 정확히 그 경로로 떨어진다.
+    //
+    // 실제로 ctrl_mode_ == 21(어드미턴스 유지)이 진입할 때 duration을 0으로 두는데,
+    // 그 한 틱의 NaN이 토크로 나가 MuJoCo의 "Nan, Inf or huge value in CTRL"
+    // 경고를 매번 만들고 있었다. 촉진 시퀀스에서는 그 다음 틱에 관절값이 오염된
+    // 채로 자세를 읽어 목표 전체가 NaN이 됐다(2026-08-03).
+    else if (m_duration <= 0.0 || m_time >= m_stime + m_duration) {
         pos_sample.head<3>() = m_goal.translation();
         pos_sample.tail<9>() = Eigen::Map<const Vector9>(&m_goal.rotation()(0), 9);
         return pos_sample;

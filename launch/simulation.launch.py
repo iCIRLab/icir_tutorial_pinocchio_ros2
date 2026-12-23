@@ -16,13 +16,15 @@ def generate_launch_description():
 
     kinova_arm_xml   = os.path.join(gen3_desc_path, '7dof/urdf/kinova_arm.xml')
     urdf_file_path   = os.path.join(gen3_desc_path, '7dof/urdf/GEN3_URDF_V12.urdf')
-    gripper_urdf_path = os.path.join(get_package_share_directory('kortex_description'), 'grippers/gen3_lite_2f/urdf/gen3_gripper.urdf')
+    # Gripper replaced by the massage probe in GEN3_URDF_V12.xml; the URDF is no
+    # longer injected so robot_description matches the MJCF joint set (7, not 11).
+    # gripper_urdf_path = os.path.join(get_package_share_directory('kortex_description'), 'grippers/gen3_lite_2f/urdf/gen3_gripper.urdf')
     rviz_config_path = os.path.join(pkg_share, 'rviz', 'simulation.rviz')
 
     with open(urdf_file_path, 'r') as f:
         robot_desc = f.read()
-    with open(gripper_urdf_path, 'r') as f:
-        gripper_section = f.read()
+    # with open(gripper_urdf_path, 'r') as f:
+    #     gripper_section = f.read()
 
     ros2_control_section = f"""
 <ros2_control name="KinovaSystem" type="system">
@@ -33,7 +35,8 @@ def generate_launch_description():
   </hardware>
 </ros2_control>
 """
-    robot_desc = robot_desc.replace('</robot>', gripper_section + ros2_control_section + '</robot>')
+    # robot_desc = robot_desc.replace('</robot>', gripper_section + ros2_control_section + '</robot>')
+    robot_desc = robot_desc.replace('</robot>', ros2_control_section + '</robot>')
 
     urdf_tmp = tempfile.NamedTemporaryFile(mode='w', suffix='.urdf', delete=False)
     urdf_tmp.write(robot_desc)

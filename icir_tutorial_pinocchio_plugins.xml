@@ -1,0 +1,40 @@
+<library path="camera_pose_plugin">
+  <class name="icir_tutorial_pinocchio/CameraPosePlugin"
+         type="icir_tutorial_pinocchio::CameraPosePlugin"
+         base_class_type="mujoco_ros2_control_plugins::MuJoCoROS2ControlPluginBase">
+    <description>
+      손목 카메라의 월드 포즈(mjData의 cam_xpos/cam_xmat)를 world -> wrist_camera_frame
+      TF로 발행한다. MuJoCo 카메라 관례(-Z 전방)를 ROS 광학 프레임 관례(+Z 전방)로
+      변환하는 유일한 지점이다.
+    </description>
+  </class>
+</library>
+
+<library path="force_signals_plugin">
+  <class name="icir_tutorial_pinocchio/ForceSignalsPlugin"
+         type="icir_tutorial_pinocchio::ForceSignalsPlugin"
+         base_class_type="mujoco_ros2_control_plugins::MuJoCoROS2ControlPluginBase">
+    <description>
+      토크 잔차로 외력을 추정하는 데 필요한 mjData 신호(qacc, qfrc_actuator,
+      qfrc_passive, qfrc_constraint)를 /mujoco_ros/force_signals 한 메시지로
+      발행한다. qacc와 qfrc_actuator는 같은 물리 스텝의 값이라 잔차 계산에
+      그대로 짝지을 수 있고, qfrc_constraint + qfrc_passive가 그 잔차의 정답이라
+      별도의 접촉력 채널 없이 검증까지 된다. 전부 mjData의 고정 버퍼 영역이라
+      락 없는 플러그인 스레드에서 읽어도 안전하다.
+    </description>
+  </class>
+</library>
+
+<library path="person_motion_plugin">
+  <class name="icir_tutorial_pinocchio/PersonMotionPlugin"
+         type="icir_tutorial_pinocchio::PersonMotionPlugin"
+         base_class_type="mujoco_ros2_control_plugins::MuJoCoROS2ControlPluginBase">
+    <description>
+      관절이 달린 SMPL-X 마네킹에게 랫풀다운을 시킨다. 매 스텝 qpos를 직접 써넣는
+      기구학 재생이라 사람이 로봇 프로브에 밀리지 않고, 접촉력은 로봇 쪽에
+      정상으로 걸린다. 자세는 latpulldown_motion_poses.hpp에 있고
+      make_smplx_humanoid.py가 생성한다. 마네킹이 없는 씬에서는 아무것도 하지
+      않는다.
+    </description>
+  </class>
+</library>

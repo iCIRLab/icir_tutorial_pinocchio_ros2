@@ -1,0 +1,13 @@
+build/
+install/
+log/
+__pycache__/
+*.pyc
+
+# SMPL-X 모델과 그로부터 만든 파일은 비상업 연구 라이선스라 재배포하지 않는다.
+# utility/make_smplx_mannequin.py, make_smplx_humanoid.py 로 다시 만든다.
+models/smplx/
+include/icir_tutorial_pinocchio/latpulldown_motion_poses.hpp
+
+# NLF 추정 모델 (https://github.com/isarandi/nlf/releases, 비상업 연구 라이선스)
+models/nlf/
